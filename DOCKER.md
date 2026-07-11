@@ -321,11 +321,51 @@ ss -tlnp | grep 8080
 
 若端口冲突,修改 `docker-compose.yml` 的端口映射。
 
-### 11.3 页面空白 / 路由 404
+### 11.3 页面空白 / 路由 404(访问 /admin 等前端路由报 404)
 
-**原因**:Nginx 未配置 history 模式回退。
+**原因**:这是 SPA(单页应用)history 路由的经典问题。前端路由 `/admin`、`/merchant/dashboard`、`/shop/xxx` 在服务器上并不存在对应的物理文件,如果 Web 服务器未配置回退规则,会直接返回 404。
 
-**解决**:确认 `nginx.conf` 中存在 `try_files $uri $uri/ /index.html;`(本仓库已配置)。
+**判断 404 来源**:
+- 若页面显示「404 页面未找到」(带卡策云商品牌样式的页面)→ 这是 React 客户端路由的 NotFound 页面,说明 SPA 已加载,但路由没匹配(通常不影响使用)
+- 若页面显示「404 Not Found / nginx」(服务器默认 404 页)→ **这是服务器配置问题,必须修复**,否则无法访问任何前端路由
+
+**解决(Docker 部署)**:本仓库 `nginx.conf` 已正确配置 `try_files $uri $uri/ /index.html;`,Docker 部署不会出现此问题。若仍出现,确认重新构建了镜像:
+```bash
+docker compose down
+docker compose up -d --build
+```
+
+**解决(手动 Nginx 部署)**:在 nginx server 块中添加:
+```nginx
+location / {
+    try_files $uri $uri/ /index.html;
+}
+```
+完整配置参考本仓库 `nginx.conf`。
+
+**解决(Apache 部署)**:将仓库 `public/.htaccess` 文件复制到网站根目录,确保 Apache 开启了 `mod_rewrite` 模块:
+```bash
+a2enmod rewrite
+systemctl restart apache2
+```
+
+**解决(Caddy 部署)**:在 Caddyfile 中使用 `try_files`:
+```
+cardhub.example.com {
+    root * /var/www/cardhub
+    try_files {path} /index.html
+    file_server
+}
+```
+
+**解决(宝塔面板)**:网站设置 → 伪静态 → 选择「空白规则」→ 填入:
+```nginx
+location / {
+    try_files $uri $uri/ /index.html;
+}
+```
+
+**验证修复**:修复后,直接访问 `http://你的服务器/admin` 应能看到登录页或管理后台,而非 404。
 
 ### 11.4 构建缓慢
 

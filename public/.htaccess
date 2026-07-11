@@ -1,0 +1,11 @@
+# Apache 部署配置(若使用 Apache 服务器,将此文件放在网站根目录)
+# 作用:将所有未匹配的路径回退到 index.html,支持 SPA history 路由
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
