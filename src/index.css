@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-bg-deep: #0d0221;
+  --c-bg-panel: #1a0b2e;
+  --c-bg-card: #2d1b3d;
+  --c-neon-pink: #ff2a6d;
+  --c-neon-cyan: #05d9e8;
+  --c-neon-yellow: #f9f871;
+  --c-neon-green: #00ff9f;
+  --c-neon-purple: #b537f2;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--c-bg-deep);
+  color: #e8e8ff;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  line-height: 1.4;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+}
+
+/* pixelated rendering for any raster images / canvas */
+img,
+canvas {
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* ===== Pixel button utility (3D bevel, hard edges) ===== */
+.pixel-btn {
+  position: relative;
+  font-family: "Press Start 2P", monospace;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  background: var(--c-bg-card);
+  box-shadow:
+    inset 3px 3px 0 0 rgba(255, 255, 255, 0.25),
+    inset -3px -3px 0 0 rgba(0, 0, 0, 0.5),
+    4px 4px 0 0 rgba(0, 0, 0, 0.55);
+  transition: transform 0.06s linear, box-shadow 0.06s linear, filter 0.15s ease;
+  user-select: none;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow:
+    inset 3px 3px 0 0 rgba(255, 255, 255, 0.25),
+    inset -3px -3px 0 0 rgba(0, 0, 0, 0.5),
+    1px 1px 0 0 rgba(0, 0, 0, 0.55);
+}
+
+.pixel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ===== Pixel panel frame ===== */
+.pixel-panel {
+  background: var(--c-bg-panel);
+  box-shadow:
+    inset 3px 3px 0 0 rgba(255, 255, 255, 0.08),
+    inset -3px -3px 0 0 rgba(0, 0, 0, 0.5),
+    0 0 0 3px #000,
+    0 0 0 6px var(--c-bg-card),
+    0 0 24px rgba(181, 55, 242, 0.25);
+}
+
+/* ===== Neon text glow ===== */
+.neon-pink-text {
+  color: var(--c-neon-pink);
+  text-shadow: 0 0 4px var(--c-neon-pink), 0 0 10px rgba(255, 42, 109, 0.6);
+}
+.neon-cyan-text {
+  color: var(--c-neon-cyan);
+  text-shadow: 0 0 4px var(--c-neon-cyan), 0 0 10px rgba(5, 217, 232, 0.6);
+}
+.neon-yellow-text {
+  color: var(--c-neon-yellow);
+  text-shadow: 0 0 4px var(--c-neon-yellow), 0 0 10px rgba(249, 248, 113, 0.6);
+}
+.neon-green-text {
+  color: var(--c-neon-green);
+  text-shadow: 0 0 4px var(--c-neon-green), 0 0 10px rgba(0, 255, 159, 0.6);
+}
+
+/* ===== CRT scanline overlay ===== */
+.crt-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.25) 3px,
+    rgba(0, 0, 0, 0.25) 4px
+  );
+  mix-blend-mode: multiply;
+}
+
+/* moving scan beam */
+.crt-beam {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 140px;
+  pointer-events: none;
+  z-index: 51;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: beamMove 7s linear infinite;
+}
+
+@keyframes beamMove {
+  0% {
+    transform: translateY(-160px);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+/* vignette */
+.crt-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 49;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 55%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+/* subtle screen flicker */
+.crt-flicker {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 52;
+  background: rgba(120, 80, 160, 0.02);
+  animation: crtFlicker 0.18s steps(2) infinite;
+}
+
+@keyframes crtFlicker {
+  0% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ===== 3D card flip ===== */
+.flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+/* ===== starfield ===== */
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+/* scrollbar pixel style */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--c-bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-neon-purple);
+  border: 2px solid var(--c-bg-deep);
+}
