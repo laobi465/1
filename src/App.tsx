@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useAuthStore } from "./store/authStore";
+import { useVersionStore } from "./store/versionStore";
 import { ToastContainer } from "./components/ui/Toast";
 import { seed } from "./services/seed";
 
@@ -74,10 +75,14 @@ import { AdminOrderDetail } from "./pages/admin/AdminOrderDetail";
 
 export default function App() {
   const init = useAuthStore((s) => s.init);
+  const startPolling = useVersionStore((s) => s.startPolling);
+
   useEffect(() => {
     seed();
     init();
-  }, [init]);
+    // 启动 GitHub 版本更新轮询(每 1 分钟)
+    startPolling();
+  }, [init, startPolling]);
 
   return (
     <BrowserRouter>

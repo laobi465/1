@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, LogOut, Menu, Bell, Search, ExternalLink } f
 import type { NavGroup } from "../../config/adminNav";
 import { cn } from "../../lib/utils";
 import { useAuthStore } from "../../store/authStore";
+import { VersionChecker } from "../common/VersionChecker";
 
 interface BackendLayoutProps {
   groups: NavGroup[];
@@ -121,6 +122,8 @@ export function BackendLayout(props: BackendLayoutProps) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <VersionChecker />
+            <div className="h-5 w-px bg-ink-200 mx-1" />
             <button className="text-ink-400 hover:text-ink-700 p-1.5 rounded hover:bg-ink-100 relative">
               <Bell size={18} />
               <span className="absolute top-1 right-1 w-1.5 h-1.5 bg-danger rounded-full" />

@@ -218,7 +218,59 @@ server {
 
 ---
 
-## 八、数据持久化说明
+## 八、版本更新检查(内置)
+
+系统内置 **GitHub 自动版本检查** 机制,无需手动操作:
+
+- **轮询频率**:应用启动后每 **1 分钟** 自动拉取一次 GitHub 仓库 `laobi465/1` 的 `trae/agent-bgekew` 分支最新提交
+- **展示位置**:管理员后台 / 商户后台顶部栏右侧(版本号 + 下拉箭头)
+- **更新提示**:当 GitHub 有新提交时,版本号变为金色高亮并显示红点,展开面板显示:
+  - 当前版本号与构建时间
+  - 最新提交 SHA、提交信息、作者、时间
+  - **「立即更新并自动重启」** 按钮
+- **更新流程**:点击按钮后,系统会:
+  1. 若配置了 `VITE_UPDATE_WEBHOOK` 环境变量,先调用该 webhook 触发服务端 `git pull && docker compose up -d --build`
+  2. 更新本地基线 SHA
+  3. 自动重新加载页面以应用最新资源
+
+### 8.1 配置服务端自动更新(可选)
+
+若希望「立即更新」按钮能真正触发服务端更新,在 `docker-compose.yml` 中添加 webhook:
+
+```yaml
+services:
+  cardhub:
+    environment:
+      VITE_UPDATE_WEBHOOK: "http://your-server:9000/update"
+```
+
+并在服务器上运行一个简单的 webhook 接收器(示例):
+
+```bash
+# 安装 webhook 工具
+apt install webhook
+
+# /etc/webhook.conf
+[
+  {
+    "id": "update",
+    "execute-command": "/opt/cardhub/update.sh",
+    "command-working-directory": "/opt/cardhub"
+  }
+]
+
+# /opt/cardhub/update.sh
+#!/bin/bash
+cd /opt/cardhub
+git pull origin trae/agent-bgekew
+docker compose up -d --build
+```
+
+未配置 webhook 时,「立即更新」按钮会标记为最新版本并重新加载页面(适用于服务端已通过其他方式完成更新的场景)。
+
+---
+
+## 九、数据持久化说明
 
 本项目为**纯前端 SPA + localStorage 模拟服务层**,数据存储在浏览器本地,容器本身无状态。
 
@@ -228,7 +280,7 @@ server {
 
 ---
 
-## 九、构建产物说明
+## 十、构建产物说明
 
 构建后 `dist/` 目录结构:
 
@@ -246,15 +298,15 @@ dist/
 
 ---
 
-## 十、故障排查
+## 十一、故障排查
 
-### 10.1 构建失败:`npm ci` 报错找不到 package-lock.json
+### 11.1 构建失败:`npm ci` 报错找不到 package-lock.json
 
 **原因**:仓库未提交 lock 文件。
 
 **解决**:Dockerfile 已做兼容,会自动回退到 `npm install`。若仍失败,本地执行 `npm install` 生成 lock 文件后重新提交。
 
-### 10.2 容器启动后访问 502 / 连接被拒绝
+### 11.2 容器启动后访问 502 / 连接被拒绝
 
 ```bash
 # 检查容器状态
@@ -269,13 +321,13 @@ ss -tlnp | grep 8080
 
 若端口冲突,修改 `docker-compose.yml` 的端口映射。
 
-### 10.3 页面空白 / 路由 404
+### 11.3 页面空白 / 路由 404
 
 **原因**:Nginx 未配置 history 模式回退。
 
 **解决**:确认 `nginx.conf` 中存在 `try_files $uri $uri/ /index.html;`(本仓库已配置)。
 
-### 10.4 构建缓慢
+### 11.4 构建缓慢
 
 ```bash
 # 清理构建缓存重新构建
@@ -285,7 +337,7 @@ docker compose build --no-cache
 docker image prune -a
 ```
 
-### 10.5 内存不足(OOM)
+### 11.5 内存不足(OOM)
 
 构建阶段 Node 内存峰值较高,1GB 以下机器可能被 OOM Killer 杀掉进程。解决:
 
@@ -299,11 +351,11 @@ sudo swapon /swapfile
 
 ---
 
-## 十一、升级流程
+## 十二、升级流程
 
 ```bash
 # 1. 拉取最新代码
-git pull origin main
+git pull origin trae/agent-bgekew
 
 # 2. 重新构建并启动
 docker compose up -d --build
@@ -315,9 +367,11 @@ curl -I http://localhost:8080
 
 升级过程会有 5–10 秒服务中断。如需零停机,建议部署双实例 + 负载均衡。
 
+> 提示:管理员后台内置 GitHub 版本检查器(每 1 分钟轮询),有新提交时顶部栏版本号会高亮提示,点击「立即更新并自动重启」可一键应用(详见第八章)。
+
 ---
 
-## 十二、生产部署清单
+## 十三、生产部署清单
 
 - [ ] 修改默认管理员/商户密码
 - [ ] 配置 HTTPS(参考 7.2)
@@ -327,10 +381,11 @@ curl -I http://localhost:8080
 - [ ] 设置定时备份(若后续接入数据库)
 - [ ] 监控容器健康状态(推荐 Prometheus + Grafana)
 - [ ] 设置 `restart: unless-stopped`(本编排已配置)
+- [ ] 可选:配置 `VITE_UPDATE_WEBHOOK` 启用一键自动更新(参考 8.1)
 
 ---
 
-## 十三、相关链接
+## 十四、相关链接
 
 - **GitHub 仓库**: https://github.com/laobi465/1
 - **问题反馈**: https://github.com/laobi465/1/issues

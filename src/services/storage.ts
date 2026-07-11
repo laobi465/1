@@ -60,4 +60,5 @@ export const KEYS = {
   platform: "platform_config",
   session: "session",
   seeded: "seeded_v1",
+  versionBaseline: "version_baseline_sha",
 } as const;
