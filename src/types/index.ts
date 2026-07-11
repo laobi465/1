@@ -1,40 +1,58 @@
-export type Difficulty = "easy" | "medium" | "hard";
+export type Protocol = 'http' | 'https' | 'socks4' | 'socks5';
 
-export type Phase = "idle" | "playing" | "paused" | "won";
-
-export interface Card {
-  id: number;
-  pattern: string;
-  isFlipped: boolean;
-  isMatched: boolean;
+export interface StoredProxy {
+  id: string;
+  ip: string;
+  port: number;
+  protocol: Protocol;
+  anonymity: string;
+  alive: boolean;
+  latency: number;
+  exitIp?: string;
+  pure: boolean;
+  leaksRealIp: boolean;
+  country?: string;
+  countryCode?: string;
+  city?: string;
+  isp?: string;
+  org?: string;
+  as?: string;
+  validatedAt: number;
+  expiresAt: number;
 }
 
-export interface BestRecord {
-  bestTime: number;
-  bestMoves: number;
-  date: string;
+export interface Progress {
+  done: number;
+  total: number;
+  alive: number;
 }
 
-export type BestRecords = Record<Difficulty, BestRecord | null>;
-
-export interface GameSettings {
-  soundEnabled: boolean;
+export interface Stats {
+  total: number;
+  pure: number;
+  anonymous: number;
+  byProtocol: Record<string, number>;
+  byCountry: Array<{ country: string; count: number }>;
+  avgLatency: number;
+  lastRefreshAt: number | null;
+  nextRefreshAt: number | null;
+  refreshing: boolean;
+  lastRefreshDurationMs: number | null;
 }
 
-export interface DifficultyConfig {
-  key: Difficulty;
-  label: string;
-  cols: number;
-  rows: number;
-  pairs: number;
-  stars: number;
-  accent: string;
+export interface TunnelInfo {
+  host: string;
+  port: number;
+  address: string;
+  protocols: string[];
+  rotating: boolean;
+  realIp: string | null;
+  poolSize: number;
 }
 
-export interface GameResult {
-  difficulty: Difficulty;
-  time: number;
-  moves: number;
-  isTimeRecord: boolean;
-  isMovesRecord: boolean;
+export interface SnapshotMessage {
+  type: 'snapshot';
+  stats: Stats;
+  progress: Progress;
+  proxies: StoredProxy[];
 }
