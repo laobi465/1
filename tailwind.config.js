@@ -6,88 +6,92 @@ export default {
   theme: {
     container: {
       center: true,
+      padding: { DEFAULT: "1.5rem", lg: "2rem" },
     },
     extend: {
       colors: {
-        "bg-deep": "#0d0221",
-        "bg-panel": "#1a0b2e",
-        "bg-card": "#2d1b3d",
-        "bg-card-hi": "#3d2a52",
-        "neon-pink": "#ff2a6d",
-        "neon-cyan": "#05d9e8",
-        "neon-yellow": "#f9f871",
-        "neon-green": "#00ff9f",
-        "neon-purple": "#b537f2",
-        "pixel-gray": "#2d1b3d",
-        "pixel-dark": "#0d0221",
+        // 企业级权威配色:深海蓝 + 钢蓝 + 金标
+        brand: {
+          50: "#EEF4FB",
+          100: "#D6E4F2",
+          200: "#AEC8E5",
+          300: "#7BA4D2",
+          400: "#4A7FB8",
+          500: "#1E5AA8", // 钢蓝 主行动色
+          600: "#174A8C",
+          700: "#0E3A70",
+          800: "#0B2A4A", // 深海蓝 权威
+          900: "#081F38",
+          950: "#051426",
+        },
+        gold: {
+          50: "#FBF6E9",
+          100: "#F5E9C6",
+          200: "#E9D38B",
+          300: "#DDB851",
+          400: "#C8A24B", // 金标 品质/排名
+          500: "#B08838",
+          600: "#8C6929",
+          700: "#694D1F",
+        },
+        ink: {
+          50: "#F7F9FC",
+          100: "#EEF2F7",
+          200: "#DCE3EC",
+          300: "#C2CCDA",
+          400: "#8A95A6",
+          500: "#5A6473",
+          600: "#3D4654",
+          700: "#272E3A",
+          800: "#1A1F28",
+          900: "#0E1218",
+        },
+        canvas: "#F5F7FA", // 页面背景
+        panel: "#FFFFFF", // 卡片
+        success: "#1F8A4C",
+        warning: "#C77700",
+        danger: "#B42318",
+        info: "#1E5AA8",
       },
       fontFamily: {
-        pixel: ['"Press Start 2P"', "monospace"],
-        terminal: ['"VT323"', "monospace"],
+        serif: ['"Noto Serif SC"', "Georgia", "serif"], // 标题 衬线显权威
+        sans: ['"Noto Sans SC"', "system-ui", "sans-serif"], // 正文
+        mono: ['"JetBrains Mono"', "Menlo", "monospace"], // 数字/代码
+      },
+      fontSize: {
+        // 企业级字号阶梯
+        xxs: ["12px", { lineHeight: "18px" }],
+        xs: ["13px", { lineHeight: "20px" }],
+        sm: ["14px", { lineHeight: "22px" }],
+        base: ["15px", { lineHeight: "24px" }],
+        md: ["16px", { lineHeight: "26px" }],
+        lg: ["18px", { lineHeight: "28px" }],
+        xl: ["20px", { lineHeight: "30px" }],
+        "2xl": ["24px", { lineHeight: "32px" }],
+        "3xl": ["32px", { lineHeight: "40px" }],
+        "4xl": ["40px", { lineHeight: "48px" }],
+      },
+      borderRadius: {
+        // 克制圆角
+        DEFAULT: "4px",
+        md: "6px",
+        lg: "8px",
       },
       boxShadow: {
-        "pixel": "4px 4px 0 0 rgba(0,0,0,0.5)",
-        "pixel-sm": "2px 2px 0 0 rgba(0,0,0,0.5)",
-        "neon-pink": "0 0 10px #ff2a6d, 0 0 20px rgba(255,42,109,0.5)",
-        "neon-cyan": "0 0 10px #05d9e8, 0 0 20px rgba(5,217,232,0.5)",
-        "neon-green": "0 0 10px #00ff9f, 0 0 20px rgba(0,255,159,0.5)",
-        "neon-yellow": "0 0 10px #f9f871, 0 0 20px rgba(249,248,113,0.5)",
-        "inset-pixel": "inset 2px 2px 0 0 rgba(255,255,255,0.15), inset -2px -2px 0 0 rgba(0,0,0,0.4)",
+        // 极简阴影,无光晕
+        card: "0 1px 2px 0 rgba(11,42,74,0.06), 0 1px 3px 0 rgba(11,42,74,0.04)",
+        "card-hover": "0 2px 8px 0 rgba(11,42,74,0.10), 0 1px 3px 0 rgba(11,42,74,0.06)",
+        bar: "inset 3px 0 0 0 var(--tw-shadow-color)",
       },
       animation: {
-        "flicker": "flicker 3s infinite",
-        "scan": "scan 8s linear infinite",
-        "glow-pulse": "glowPulse 1.5s ease-in-out infinite",
-        "pop-in": "popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
-        "shake": "shake 0.4s ease-in-out",
-        "float-slow": "floatSlow 6s ease-in-out infinite",
-        "blink": "blink 1s step-end infinite",
-        "match-bounce": "matchBounce 0.5s ease-in-out",
-        "drift": "drift 30s linear infinite",
+        "fade-in": "fadeIn 0.2s ease-out",
+        "slide-up": "slideUp 0.25s ease-out",
+        "scale-in": "scaleIn 0.15s ease-out",
       },
       keyframes: {
-        flicker: {
-          "0%, 100%": { opacity: "1" },
-          "92%": { opacity: "1" },
-          "93%": { opacity: "0.85" },
-          "94%": { opacity: "1" },
-          "96%": { opacity: "0.9" },
-          "97%": { opacity: "1" },
-        },
-        scan: {
-          "0%": { transform: "translateY(-100%)" },
-          "100%": { transform: "translateY(100vh)" },
-        },
-        glowPulse: {
-          "0%, 100%": { filter: "drop-shadow(0 0 4px currentColor)" },
-          "50%": { filter: "drop-shadow(0 0 12px currentColor)" },
-        },
-        popIn: {
-          "0%": { transform: "scale(0)", opacity: "0" },
-          "100%": { transform: "scale(1)", opacity: "1" },
-        },
-        shake: {
-          "0%, 100%": { transform: "translateX(0)" },
-          "25%": { transform: "translateX(-4px)" },
-          "75%": { transform: "translateX(4px)" },
-        },
-        floatSlow: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
-        blink: {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0" },
-        },
-        matchBounce: {
-          "0%": { transform: "scale(1)" },
-          "40%": { transform: "scale(1.18)" },
-          "100%": { transform: "scale(1)" },
-        },
-        drift: {
-          "0%": { transform: "translateY(0) translateX(0)" },
-          "100%": { transform: "translateY(-100vh) translateX(20px)" },
-        },
+        fadeIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
+        slideUp: { "0%": { opacity: "0", transform: "translateY(6px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
+        scaleIn: { "0%": { opacity: "0", transform: "scale(0.97)" }, "100%": { opacity: "1", transform: "scale(1)" } },
       },
     },
   },
